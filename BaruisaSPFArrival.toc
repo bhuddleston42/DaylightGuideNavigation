@@ -1,0 +1,21 @@
+## Interface: 16001
+## Title: Daylight Guide Navigation
+## Notes: Daylight's guide window and arrow with native RestedXP targets, active steps and manual SPF detours.
+## Author: Baraius
+## Version: 1.8.2
+## Dependencies: DaylightUI_ShortestPathForever
+## SavedVariables: SPFGuideWindowDB
+## SavedVariablesPerCharacter: BaruisaSPFArrivalDB
+
+ClassicDock.lua
+AuxiliaryWindows.lua
+GuideWindow.lua
+GuideControls.lua
+GuideView.lua
+NativeArrow.lua
+SharedArrowPosition.lua
+Arrival.lua
+Mailboxes.lua
+VendorSearch.lua
+SearchRoute.lua
+SearchCommand.lua
