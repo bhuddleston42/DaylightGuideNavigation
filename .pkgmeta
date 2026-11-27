@@ -10,3 +10,7 @@ ignore:
   - tests
   - tools
   - assets
+required-dependencies:
+  - 1811871-daylight-spf
+optional-dependencies:
+  - 486246-restedxp-guide
