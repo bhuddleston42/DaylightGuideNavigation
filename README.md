@@ -12,8 +12,6 @@ For **World of Warcraft: Forever** (interface 16001).
 
 DaylightUI_ShortestPathForever
 
-A LibDataBroker display such as Bazooka is needed to show broker controls.
-
 ## Controls
 
 /fd; /duifind; /spfarrival
