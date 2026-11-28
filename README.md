@@ -1,24 +1,19 @@
 # Daylight Guide Navigation
 
-Bring RestedXP steps, a shared arrow and SPF service searches into Daylight.
+Follow RestedXP quest steps and take Shortest Path Forever detours from a shared Daylight guide window.
 
-For **World of Warcraft: Forever** (interface 16001).
+- A Daylight-styled guide window shows active RestedXP steps and useful controls.
+- A shared arrow keeps the guide and service-search detours at one on-screen position.
+- Find vendors, innkeepers, other services and mailboxes without leaving your guide workflow.
+- Cancel a manual detour so the guide can resume.
 
-- Native active RestedXP steps and targets in a Daylight guide window.
-- One shared navigation arrow with manual SPF detours.
-- Find vendors, services and mailboxes without leaving the guide workflow.
+## Requirements and controls
 
-## Requirements
+For WoW Forever. Requires [Daylight SPF](https://www.curseforge.com/wow/addons/daylight-spf), which uses DaylightUI and Shortest Path Forever. Install RestedXP Guides to use guide-step features. No guide content is included.
 
-DaylightUI_ShortestPathForever
+Use `/fd`, `/duifind`, or `/spfarrival`. For example, `/fd innkeeper` starts an innkeeper detour and `/fd cancel` returns control to the guide.
 
-## Controls
-
-/fd; /duifind; /spfarrival
-
-## Installation
-
-Install through CurseForge or extract the ZIP into your Forever Interface/AddOns folder. Keep the packaged folder name `BaruisaSPFArrival` unchanged; this also preserves existing saved settings. Enable the listed dependencies.
+[Source code](https://github.com/bhuddleston42/DaylightGuideNavigation) · [Report an issue](https://github.com/bhuddleston42/DaylightGuideNavigation/issues)
 
 ## Publishing
 
