@@ -6,6 +6,16 @@ local function report(message)
     print("|cff74dfffDaylight Guide|r  " .. message)
 end
 
+local function watchArrival(token, label)
+    if serial ~= token or not ns.SearchRouteStatus then return end
+    local active, ended = ns.SearchRouteStatus()
+    if active then
+        C_Timer.After(0.5, function() watchArrival(token, label) end)
+    elseif ended == "arrived" then
+        report(label .. ": destination reached. Search detour complete; normal navigation resumed.")
+    end
+end
+
 local function search(query, token, deadline)
     if serial ~= token then return end
     local locations, problem, pending
@@ -29,6 +39,7 @@ local function search(query, token, deadline)
     local label = destination.item and (destination.item .. " at " .. destination.name) or destination.name
     report(("%s — %s (%.1f, %.1f)"):format(label, info and info.name or tostring(destination.map),
         destination.x * 100, destination.y * 100))
+    C_Timer.After(0.5, function() watchArrival(token, label) end)
 end
 
 local function handle(input)

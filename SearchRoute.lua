@@ -148,3 +148,12 @@ function ns.CancelSearchRoute()
     local api = ShortestPathForever and ShortestPathForever.API
     return api and type(api.Cancel) == "function" and api.Cancel(OWNER) == true or false
 end
+
+-- Read the owner's result rather than guessing arrival from distance or a
+-- different guide's arrow. Older SPF releases can omit this optional feedback.
+function ns.SearchRouteStatus()
+    local api = ShortestPathForever and ShortestPathForever.API
+    if not api or type(api.CurrentStop) ~= "function" or type(api.Ended) ~= "function" then return end
+    if api.CurrentStop(OWNER) then return true end
+    return false, api.Ended(OWNER)
+end

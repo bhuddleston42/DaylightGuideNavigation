@@ -14,6 +14,39 @@ local function normalized(text)
     return (text:lower():gsub(":", " "):gsub("%s+", " "):match("^%s*(.-)%s*$"))
 end
 
+local professionTitles = {
+    alchemy={"alchemist","alchemy"}, blacksmithing={"blacksmith","blacksmithing"},
+    leatherworking={"leatherworker","leatherworking"}, tailoring={"tailor","tailoring"},
+    enchanting={"enchanter","enchanting"}, engineering={"engineer","engineering"},
+    herbalism={"herbalist","herbalism"}, mining={"miner","mining"},
+    skinning={"skinner","skinning"}, cooking={"cook","cooking"},
+    fishing={"fisherman","fishing"}, ["first aid"]={"first aid","physician"},
+    lockpicking={"lockpicking"},
+}
+local professionAliases={lw="leatherworking",bs="blacksmithing",eng="engineering",
+    alch="alchemy",ench="enchanting",herb="herbalism",fa="first aid",firstaid="first aid"}
+for profession,titles in pairs(professionTitles) do
+    professionAliases[profession]=profession
+    for _,title in ipairs(titles) do professionAliases[title]=profession end
+end
+local function professionQuery(term)
+    local name=term:match("^(.-) trainers?$") or term:match("^trainers? (.+)$") or term
+    return professionAliases[name]
+end
+local function professionTrainer(npc,profession,flags)
+    local mask=flags.TRAINER
+    if not mask or bit.band(npc.flags or 0,mask)==0 then return false end
+    local title=type(npc.title)=="string" and normalized(npc.title) or ""
+    -- Generic training is different from choosing a profession specialization.
+    if profession=="leatherworking" and (title:find("tribal",1,true) or
+        title:find("dragonscale",1,true) or title:find("elemental",1,true)) then return false end
+    if profession=="engineering" and (title:find("gnomish",1,true) or title:find("goblin",1,true)) then return false end
+    for _,word in ipairs(professionTitles[profession]) do
+        if title:find("%f[%a]"..word.."%f[%A]") then return true end
+    end
+    return false
+end
+
 -- SPF keeps all vendor item names (including uncached ones) but only the NPCs
 -- friendly to the character who built its last account-wide Nearby catalogue.
 local function savedCatalogue(side)
@@ -147,6 +180,13 @@ function ns.FindVendorLocations(query)
     local term = normalized(query or "")
     if term == "" then return {}, "Enter an item, vendor or service name." end
     local result = {}
+    local profession=professionQuery(term)
+    if profession then
+        for _,npc in pairs(read.npcs) do
+            if professionTrainer(npc,profession,read.flags) then addSpawns(result,npc) end
+        end
+        return result
+    end
     local flag = serviceFlags[term]
     if flag then
         local mask = read.flags[flag]

@@ -1,3 +1,9 @@
+## 1.8.3
+
+- Profession searches recognize trainer titles such as Leatherworker, Tailor and Alchemist, including common abbreviations.
+- Generic profession searches exclude supplies vendors and specialization-only trainers. Explicit specialization searches remain available.
+- Search detours report arrival in local chat, including destinations already nearby, so the return to normal guide navigation is clear.
+
 ## 1.8.2
 
 - Published the standalone Daylight Guide Navigation companion for WoW Forever.
