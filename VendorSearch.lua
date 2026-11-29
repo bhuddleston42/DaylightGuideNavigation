@@ -226,5 +226,6 @@ function ns.FindVendorLocations(query)
             addSpawns(result, npc)
         end
     end
+    if #result==0 and ns.RecipeSearchHint then return result,ns.RecipeSearchHint(query) end
     return result
 end

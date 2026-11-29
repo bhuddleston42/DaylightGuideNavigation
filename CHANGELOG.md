@@ -1,3 +1,8 @@
+## 1.8.4
+
+- Explain trainer-taught recipes when a recipe search has no vendor match. “recipe elixir of minor strength” now identifies Alchemy skill 15 instead of claiming there are no known locations.
+- Use Glowey’s Recipes' optional public API for the source and skill requirement. Keep real vendor-recipe searches and active navigation unchanged.
+
 ## 1.8.3
 
 - Profession searches recognize trainer titles such as Leatherworker, Tailor and Alchemist, including common abbreviations.

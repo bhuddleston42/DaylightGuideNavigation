@@ -2,9 +2,10 @@
 ## Title: Daylight Guide Navigation
 ## Notes: Daylight's guide window and arrow with native RestedXP targets, active steps and manual SPF detours.
 ## Author: Baraius
-## Version: 1.8.3
+## Version: 1.8.4
 ## X-Curse-Project-ID: 1836133
 ## Dependencies: DaylightUI_ShortestPathForever
+## OptionalDeps: DaylightRecipes
 ## SavedVariables: SPFGuideWindowDB
 ## SavedVariablesPerCharacter: BaruisaSPFArrivalDB
 
@@ -17,6 +18,7 @@ NativeArrow.lua
 SharedArrowPosition.lua
 Arrival.lua
 Mailboxes.lua
+RecipeSearch.lua
 VendorSearch.lua
 SearchRoute.lua
 SearchCommand.lua
