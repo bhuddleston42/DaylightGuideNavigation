@@ -1,10 +1,90 @@
--- Daylight's active cards are RXP's own. Correct only the optional all-steps list.
+-- RXP owns the cards and their content. Keep the optional list's focus and
+-- recover a settled active-card layout whose children have lost their rects.
 local _, ns = ...
 local hooked, guide, progress, pending, queued
 
 local function managed()
     local migration = BaruisaSPFArrivalDB and BaruisaSPFArrivalDB.nativeGuideMigration
     return migration and not migration.undone
+end
+
+local cardQueued, cardLayingOut
+local cardWatched = setmetatable({}, {__mode="k"})
+local cardLastAttempt = setmetatable({}, {__mode="k"})
+local queueCards
+
+local function plainNumber(value)
+    if issecretvalue and issecretvalue(value) then return nil end
+    return type(value)=="number" and value==value and value or nil
+end
+
+local function watchCardInput(frame)
+    if not frame or cardWatched[frame] or not frame.HookScript then return end
+    cardWatched[frame]=true
+    frame:HookScript("OnEnter",queueCards)
+    frame:HookScript("OnLeave",queueCards)
+    if frame.GetScript and type(frame:GetScript("OnMouseWheel"))=="function" then
+        frame:HookScript("OnMouseWheel",queueCards)
+    end
+end
+
+local function checkCards()
+    cardQueued=nil
+    if cardLayingOut or not managed() or (InCombatLockdown and InCombatLockdown()) then return end
+    local rxp=RXP
+    local state=rxp and rxp.v2 and rxp.v2.state
+    local player=state and state.player and rxp.player and state.player[rxp.player.name]
+    local container=player and player.activeStepFrame
+    local frame,content=container and container.frame,container and container.content
+    if not (frame and content and frame:IsVisible() and type(container.DoLayout)=="function") then return end
+    local clip=frame:GetParent()
+    watchCardInput(frame)
+    -- Daylight's wheel-only overlay is a sibling of RXP's active-card frame.
+    -- Hook its existing handler; leave the native scrolling implementation intact.
+    if clip and clip.GetChildren then
+        for _,child in ipairs({clip:GetChildren()}) do
+            if child~=frame and child.GetScript and type(child:GetScript("OnMouseWheel"))=="function" then
+                watchCardInput(child)
+            end
+        end
+    end
+    if not (plainNumber(frame:GetTop()) and plainNumber(content:GetTop()) and
+        (plainNumber(content:GetWidth()) or 0)>1) then return end
+    local count,resolved=0,false
+    for _,item in ipairs(player.activeStepItems or {}) do
+        local child=item.frame
+        if child and child:IsShown() and child:GetParent()==content then
+            watchCardInput(child)
+            for _,row in ipairs(item.elementRows or {}) do
+                watchCardInput(row)
+                watchCardInput(row.hoverFrame)
+                watchCardInput(row.button)
+                watchCardInput(row.button and row.button.rxpHoverFrame)
+            end
+            count=count+1
+            -- Partially clipped/scrolled cards are not a reason to reset layout.
+            if plainNumber(child:GetTop()) then resolved=true end
+        end
+    end
+    if resolved then cardLastAttempt[container]=nil;return end
+    if count==0 then return end
+    local now=GetTime()
+    local last=cardLastAttempt[container]
+    if last and now-last<1 then return end
+    cardLastAttempt[container]=now
+    cardLayingOut=true
+    -- Use RXP's own layout. Do not replace content, move the viewport, change
+    -- the guide step, clear an intentional fold, or reset a scrolling offset.
+    pcall(container.DoLayout,container)
+    cardLayingOut=nil
+end
+
+queueCards=function()
+    if cardQueued or cardLayingOut or not managed() then return end
+    cardQueued=true
+    -- Let normal RXP/skin/scroll layouts and the renderer settle first. A
+    -- temporary invalid rect during ClearAllPoints must not trigger a repair.
+    C_Timer.After(0,function() C_Timer.After(0,checkCards) end)
 end
 
 local function selectRow(rows, steps, index)
@@ -105,18 +185,24 @@ local function attach()
             sf:HookScript("OnMouseWheel", cancel)
         end
         schedule()
+        queueCards()
     end)
+    if type(v2.UpdateActiveStepsFrame)=="function" then hooksecurefunc(v2,"UpdateActiveStepsFrame",queueCards) end
+    queueCards()
 end
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
+events:RegisterEvent("PLAYER_ENTERING_WORLD")
+events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:RegisterEvent("GLOBAL_MOUSE_DOWN")
 events:SetScript("OnEvent", function(_, event, name)
     if event == "GLOBAL_MOUSE_DOWN" then
         -- A scrollbar drag is a deliberate scroll, even during the first layout.
         local w = pending and hooked and hooked.state and hooked.state.guideWindow
         if w and w.frame and w.frame:IsMouseOver() then cancel() end
+    elseif event=="PLAYER_ENTERING_WORLD" or event=="PLAYER_REGEN_ENABLED" then queueCards()
     elseif event == "PLAYER_LOGIN" or name == "RXPGuides" then attach() end
 end)
 attach()

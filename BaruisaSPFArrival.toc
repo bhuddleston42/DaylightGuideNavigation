@@ -2,7 +2,7 @@
 ## Title: Daylight Guide Navigation
 ## Notes: Daylight's guide window and arrow with native RestedXP targets, active steps and manual SPF detours.
 ## Author: Baraius
-## Version: 1.8.4
+## Version: 1.8.5
 ## X-Curse-Project-ID: 1836133
 ## Dependencies: DaylightUI_ShortestPathForever
 ## OptionalDeps: DaylightRecipes

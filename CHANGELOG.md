@@ -1,3 +1,8 @@
+## 1.8.5
+
+- Recover an active-card layout after mouse/scroll activity when RXP's container has valid geometry but all shown cards lack screen positions. Ask RXP to perform its own layout after normal rendering settles.
+- Preserve healthy and partially clipped cards, intentional folding, scrolling, guide progress and native input handlers. Defer recovery during combat and bound failed attempts without polling.
+
 ## 1.8.4
 
 - Explain trainer-taught recipes when a recipe search has no vendor match. “recipe elixir of minor strength” now identifies Alchemy skill 15 instead of claiming there are no known locations.
