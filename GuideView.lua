@@ -8,14 +8,74 @@ local function managed()
     return migration and not migration.undone
 end
 
-local cardQueued, cardLayingOut
+local cardQueued, cardLayingOut, cardResolving
 local cardWatched = setmetatable({}, {__mode="k"})
+local cardPositionWatched = setmetatable({}, {__mode="k"})
 local cardLastAttempt = setmetatable({}, {__mode="k"})
 local queueCards
 
 local function plainNumber(value)
     if issecretvalue and issecretvalue(value) then return nil end
     return type(value)=="number" and value==value and value or nil
+end
+
+local function resolveRegion(region)
+    if not region or type(region.GetRect)~="function" then return end
+    if region.IsShown and not region:IsShown() then return end
+    local positioned=region.GetTop and plainNumber(region:GetTop())~=nil
+    if positioned then
+        if type(region.IsRectValid)~="function" then return end
+        local valid=region:IsRectValid()
+        if not (issecretvalue and issecretvalue(valid)) and valid==true then return end
+    end
+    -- GetTop can stay nil after the anchors were restored. GetRect asks the
+    -- modern client to resolve the actual rect, without clearing anchors again.
+    pcall(region.GetRect,region)
+end
+
+local function resolveCardRegions(player)
+    local container=player and player.activeStepFrame
+    local frame,content=container and container.frame,container and container.content
+    if not (frame and content and frame:IsVisible()) then return end
+    resolveRegion(frame:GetParent());resolveRegion(frame);resolveRegion(content)
+    for _,item in ipairs(player.activeStepItems or {}) do
+        local child=item.frame
+        if child and child:IsShown() and child:GetParent()==content then
+            resolveRegion(child);resolveRegion(item.card);resolveRegion(item.title);resolveRegion(item.content)
+            for _,row in ipairs(item.elementRows or {}) do resolveRegion(row);resolveRegion(row.text) end
+        end
+    end
+end
+
+local function resolveCards(player)
+    if cardResolving then return end
+    cardResolving=true
+    pcall(resolveCardRegions,player)
+    cardResolving=nil
+end
+
+local function watchCardPosition(container)
+    if cardPositionWatched[container] or type(container.SetPoint)~="function" then return end
+    cardPositionWatched[container]=true
+    hooksecurefunc(container,"SetPoint",function(self)
+        if cardResolving or not managed() then return end
+        local state=RXP and RXP.v2 and RXP.v2.state
+        local player=state and state.player and RXP.player and state.player[RXP.player.name]
+        if not player or player.activeStepFrame~=self then return end
+        local frame=self.frame
+        local clip=frame and frame:GetParent()
+        if not (clip and clip.DoesClipChildren and clip:DoesClipChildren() and frame.GetNumPoints
+            and frame:GetNumPoints()==2) then return end
+        local left,right
+        for i=1,2 do
+            local point,relative,side=frame:GetPoint(i)
+            if relative~=clip or point~=side then return end
+            if point=="TOPLEFT" then left=true elseif point=="TOPRIGHT" then right=true else return end
+        end
+        -- Daylight has finished docking/repositioning the cards. Resolve now,
+        -- before hover/scroll measurement can consume an invalid child rect.
+        if left and right then resolveCards(player) end
+    end)
 end
 
 local function watchCardInput(frame)
@@ -30,13 +90,15 @@ end
 
 local function checkCards()
     cardQueued=nil
-    if cardLayingOut or not managed() or (InCombatLockdown and InCombatLockdown()) then return end
+    if cardLayingOut or not managed() then return end
     local rxp=RXP
     local state=rxp and rxp.v2 and rxp.v2.state
     local player=state and state.player and rxp.player and state.player[rxp.player.name]
     local container=player and player.activeStepFrame
     local frame,content=container and container.frame,container and container.content
     if not (frame and content and frame:IsVisible() and type(container.DoLayout)=="function") then return end
+    watchCardPosition(container)
+    resolveCards(player)
     local clip=frame:GetParent()
     watchCardInput(frame)
     -- Daylight's wheel-only overlay is a sibling of RXP's active-card frame.
@@ -68,6 +130,7 @@ local function checkCards()
     end
     if resolved then cardLastAttempt[container]=nil;return end
     if count==0 then return end
+    if InCombatLockdown and InCombatLockdown() then return end
     local now=GetTime()
     local last=cardLastAttempt[container]
     if last and now-last<1 then return end
@@ -76,11 +139,12 @@ local function checkCards()
     -- Use RXP's own layout. Do not replace content, move the viewport, change
     -- the guide step, clear an intentional fold, or reset a scrolling offset.
     pcall(container.DoLayout,container)
+    resolveCards(player)
     cardLayingOut=nil
 end
 
 queueCards=function()
-    if cardQueued or cardLayingOut or not managed() then return end
+    if cardQueued or cardLayingOut or cardResolving or not managed() then return end
     cardQueued=true
     -- Let normal RXP/skin/scroll layouts and the renderer settle first. A
     -- temporary invalid rect during ClearAllPoints must not trigger a repair.

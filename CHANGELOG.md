@@ -1,3 +1,8 @@
+## 1.8.6
+
+- Resolve missing active-card rectangles after docking and mouseover before attempting a new layout. This addresses a gap in the earlier blank-panel recovery.
+- Keep native anchors, scroll position and input handlers. Rectangle reads can run during combat; fallback layout writes still wait until combat ends. No polling is added.
+
 ## 1.8.5
 
 - Recover an active-card layout after mouse/scroll activity when RXP's container has valid geometry but all shown cards lack screen positions. Ask RXP to perform its own layout after normal rendering settles.

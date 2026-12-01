@@ -114,4 +114,85 @@ nextFrame();check(layouts==6,"ordinary delayed rendering resolves before interve
 breakCards();items[1].frame.shown=false;items[2].frame.shown=false;items[3].frame.shown=false
 RXP.v2:UpdateGuideWindow();settle();check(layouts==6,"explicitly hidden cards are not made visible")
 check(container.scrollOffset==61 and RXP.player.name=="Fixture","guide identity and user's scroll offset are never changed")
-print("Passed "..checks.." native active-card recovery checks.")
+-- Model a modern-client rect cache: stored anchors survive, GetTop remains nil,
+-- and GetRect resolves against the now-positioned parent. Re-running layout
+-- alone cannot be treated as proof that the native renderer resolved a rect.
+local rectReads,hoverCalls=0,0
+function Frame:GetNumPoints()return #(self.points or {})end
+function Frame:GetPoint(i)return unpack(self.points[i or 1])end
+function Frame:DoesClipChildren()return self.clips==true end
+function Frame:IsRectValid()return self.top~=nil end
+local function enableRect(region,seed)
+    region.rectSeed=seed
+    region.GetRect=function(self)
+        rectReads=rectReads+1
+        if self.rectError then error("synthetic native rect error")end
+        if self.parent and self.parent.top==nil then return end
+        if self==frame and self:GetNumPoints()~=2 then return end
+        self.top=self.rectSeed
+        return 0,self.top-self.height,self.width,self.height
+    end
+end
+local function invalidateRects()
+    content.top=nil
+    for _,item in ipairs(items)do item.frame.top=nil end
+end
+clip.shown=true;clip.clips=true;clip.top=856.66;frame.shown=true;frame.top=858.66
+content.top=850.66
+frame.points={{"TOPLEFT",clip,"TOPLEFT",2,0},{"TOPRIGHT",clip,"TOPRIGHT",-2,0}}
+enableRect(frame,858.66);enableRect(content,850.66)
+for i,item in ipairs(items)do item.frame.shown=true;enableRect(item.frame,847-(i-1)*100);item.frame.top=item.frame.rectSeed end
+function container:SetPoint(point,...)
+    for i,stored in ipairs(frame.points)do if stored[1]==point then frame.points[i]={point,...};return end end
+    frame.points[#frame.points+1]={point,...}
+end
+local layoutBefore,readsBefore=layouts,rectReads
+now=20;RXP.v2:UpdateGuideWindow();settle()
+check(rectReads==readsBefore and layouts==layoutBefore,"healthy resolved rectangles do not need layout or native rect work")
+frame.points={};frame.top=nil;invalidateRects()
+check(frame:GetNumPoints()==0 and frame:GetTop()==nil,"native ClearAllPoints semantics remain immediate")
+container:SetPoint("TOPLEFT",clip,"TOPLEFT",2,0)
+check(frame:GetTop()==nil and items[1].frame:GetTop()==nil,"incomplete docking anchors do not force a partial rectangle")
+container:SetPoint("TOPRIGHT",clip,"TOPRIGHT",-2,0)
+check(frame:GetTop()~=nil and content:GetTop()~=nil and items[1].frame:GetTop()~=nil and layouts==layoutBefore,
+    "completed native docking resolves stored child anchors without another layout")
+local oldEnter=frame.scripts.OnEnter
+frame:SetScript("OnEnter",function(...)
+    hoverCalls=hoverCalls+1;invalidateRects();oldEnter(...)
+end)
+event(frame.scripts.OnEnter);settle()
+check(hoverCalls==1 and items[1].frame:GetTop()~=nil and layouts==layoutBefore,
+    "reload-to-hover rect invalidation resolves through GetRect instead of a destructive re-layout")
+for i=1,100 do event(frame.scripts.OnEnter)end
+check(#timers==1,"rapid mouseover changes coalesce instead of creating per-frame polling")
+settle();check(hoverCalls==101 and layouts==layoutBefore,"repeated hover keeps cards positioned without repeated native layouts")
+combat=true;event(frame.scripts.OnEnter);settle()
+check(items[1].frame:GetTop()~=nil and layouts==layoutBefore,"read-only rectangle resolution also works during combat")
+combat=false
+items[1].frame.top=847;items[2].frame.top=nil;RXP.v2:UpdateGuideWindow();settle()
+check(items[2].frame:GetTop()~=nil and layouts==layoutBefore,"one unresolved card is fixed even when another card already has geometry")
+local offsetBefore=container.scrollOffset
+event(wheel.scripts.OnMouseWheel,-1);settle()
+check(container.scrollOffset==offsetBefore and frame.points[1][5]==0,"rectangle resolution leaves native scroll and anchor offsets untouched")
+clip.shown=false;invalidateRects();readsBefore=rectReads;RXP.v2:UpdateGuideWindow();settle()
+check(rectReads==readsBefore and not clip:IsShown(),"an intentional hidden/folded viewport is not measured or reopened")
+clip.shown=true
+BaruisaSPFArrivalDB.nativeGuideMigration.undone=true
+readsBefore=rectReads;container:SetPoint("TOPRIGHT",clip,"TOPRIGHT",-2,0)
+check(rectReads==readsBefore,"unmanaged/native renderer changes are not intercepted")
+BaruisaSPFArrivalDB.nativeGuideMigration.undone=nil
+frame.points={{"TOPLEFT",clip,"TOPLEFT",2,0},{"TOPRIGHT",clip,"TOPRIGHT",-2,0}}
+player.activeStepFrame={};readsBefore=rectReads;container:SetPoint("TOPRIGHT",clip,"TOPRIGHT",-2,0)
+check(rectReads==readsBefore,"a recycled/inactive container cannot alter the current player's layout")
+player.activeStepFrame=container
+frame.points={{"BOTTOMLEFT",clip,"BOTTOMLEFT",0,0}};readsBefore=rectReads
+container:SetPoint("BOTTOMRIGHT",clip,"BOTTOMRIGHT",0,0)
+check(rectReads==readsBefore,"non-docked/native orientation anchors remain entirely native")
+frame.points={{"TOPLEFT",clip,"TOPLEFT",2,0},{"TOPRIGHT",clip,"TOPRIGHT",-2,0}}
+items[2].frame.top=nil;items[2].frame.rectError=true;combat=true
+RXP.v2:UpdateGuideWindow();settle()
+check(items[2].frame.top==nil and #timers==0 and layouts==layoutBefore,"a native rectangle error stays bounded without combat layout writes")
+items[2].frame.rectError=nil;RXP.v2:UpdateGuideWindow();settle();combat=false
+check(items[2].frame.top~=nil,"later input can resolve a rectangle after a native read failure")
+check(container.scrollOffset==61 and frame.parent==clip and RXP.player.name=="Fixture","hover repair preserves guide identity and layout ownership")
+print("Passed "..checks.." active-card layout and native-rect hover checks.")
