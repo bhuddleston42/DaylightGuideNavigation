@@ -4,6 +4,11 @@ local function check(ok,why) assert(ok,why);checks=checks+1 end
 local function tick() local fn=table.remove(pending,1);assert(fn,"timer missing");fn() end
 local ns={}
 SlashCmdList={}
+local login={}
+function login:RegisterEvent(event) assert(event=="PLAYER_LOGIN") end
+function login:UnregisterEvent(event) assert(event=="PLAYER_LOGIN") end
+function login:SetScript(script,fn) assert(script=="OnEvent");self.handler=fn end
+function CreateFrame() return login end
 C_Timer={After=function(_,fn)pending[#pending+1]=fn end}
 C_Map={GetMapInfo=function()return {name="Darnassus"}end}
 function GetTime()return 10 end
@@ -13,7 +18,9 @@ ns.RouteToNearest=function(rows)state=true;outcome=nil;return rows[1]end
 ns.SearchRouteStatus=function()return state,outcome end
 ns.CancelSearchRoute=function()state=false;outcome="cancelled";return true end
 assert(loadfile(source.."/SearchCommand.lua"))("BaruisaSPFArrival",ns)
+login:handler("PLAYER_LOGIN")
 tick()
+check(SLASH_STEWARD_SHORT_DAYLIGHTGUIDEFIND1=="/fd","login registers the quick search command")
 local command=assert(SlashCmdList.DAYLIGHTGUIDEFIND)
 command("Telonis")
 check(#output==1 and output[1]:find("64.4",1,true),"initial result includes the destination coordinates")
