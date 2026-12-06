@@ -10,6 +10,7 @@ ignore:
   - tests
   - tools
   - assets
+  - .previews
 required-dependencies:
   - daylight-spf
 optional-dependencies:

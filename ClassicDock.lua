@@ -1,3 +1,5 @@
+local adapter = select(2, ...)
+if adapter and (adapter.skip or adapter.standalone) then return end
 -- Daylight's own guide dock supports RXP V2. When RXP started in classic
 -- mode, place its existing header and current-step controls in the quest
 -- list until the next normal login. Keep its quest engine and all cards live.

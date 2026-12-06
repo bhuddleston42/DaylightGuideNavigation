@@ -1,3 +1,5 @@
+local adapter = select(2, ...)
+if adapter and (adapter.skip or adapter.standalone) then return end
 -- Daylight calls its SPF route takeover "Resume Guide" even while RXP is
 -- actively guiding. Keep that button out of the native guide's header.
 local _, ns = ...

@@ -1,14 +1,23 @@
 ## Interface: 16001
 ## Title: Daylight Guide Navigation
-## Notes: Daylight's guide window and arrow with native RestedXP targets, active steps and manual SPF detours.
+## Notes: Daylight's RestedXP guide display, with SPF or optional native Zygor travel routing.
 ## Author: Baraius
-## Version: 1.8.6
+## Version: 1.10.0
 ## X-Curse-Project-ID: 1836133
 ## Dependencies: DaylightUI_ShortestPathForever
-## OptionalDeps: DaylightRecipes
+## OptionalDeps: RXPGuides, DaylightRecipes, ZygorGuidesViewerForever
 ## SavedVariables: SPFGuideWindowDB
 ## SavedVariablesPerCharacter: BaruisaSPFArrivalDB
 
+Libs\LibStub.lua
+Libs\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1.lua
+Bootstrap.lua
+Model.lua
+View.lua
+Theme.lua
+Guide.lua
+Broker.lua
 ClassicDock.lua
 AuxiliaryWindows.lua
 GuideWindow.lua
@@ -16,9 +25,13 @@ GuideControls.lua
 GuideView.lua
 NativeArrow.lua
 SharedArrowPosition.lua
+TransportArrow.lua
 Arrival.lua
+Routing.lua
 Mailboxes.lua
 RecipeSearch.lua
 VendorSearch.lua
 SearchRoute.lua
 SearchCommand.lua
+Daylight.lua
+Aliases.lua

@@ -1,3 +1,5 @@
+local adapter = select(2, ...)
+if adapter and (adapter.skip or adapter.standalone) then return end
 -- RestedXP draws its waypoint, label and distance. Only its arrow artwork is replaced.
 local _, ns = ...
 local DUI = DaylightUI

@@ -1,3 +1,5 @@
+local adapter = select(2, ...)
+if adapter and (adapter.skip or adapter.standalone) then return end
 -- Active Items and Active Targets use the same RXP mini-window in both guide modes.
 -- All new artwork follows the native frames, including their visibility and scale.
 local _, ns = ...

@@ -1,3 +1,5 @@
+local adapter = select(2, ...)
+if adapter and (adapter.skip or adapter.standalone) then return end
 -- RXP owns the cards and their content. Keep the optional list's focus and
 -- recover a settled active-card layout whose children have lost their rects.
 local _, ns = ...

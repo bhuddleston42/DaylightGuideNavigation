@@ -1,3 +1,5 @@
+local adapter = select(2, ...)
+if adapter and (adapter.skip) then return end
 local _, ns = ...
 local OWNER = "Daylight Guide Search"
 
@@ -98,7 +100,7 @@ local function nearest(locations, here)
                     prefer = distance < bestDistance or (distance == bestDistance and location.name < best.name)
                 end
                 if prefer then best, bestDistance, bestInYards = location, distance, inYards end
-            elseif otherWorld and type(location.item) == "string" then
+            elseif otherWorld then
                 overseas = overseas or {}
                 overseas[#overseas + 1] = location
             end
@@ -107,35 +109,37 @@ local function nearest(locations, here)
     if best or not overseas then return best end
     local home = continent(here.map)
     if not home then return end
-    local regions, chosenRegion = {}, nil
+    local regions, chosenRegion, services = {}, nil, {}
     for _, location in ipairs(overseas) do
         if regions[location.map] == nil then
             local id, name = continent(location.map)
             regions[location.map] = id and id ~= home and name or false
         end
         local region = regions[location.map]
-        if region and (not best or precedes(location, best)) then
-            best, chosenRegion = location, region
+        if region then
+            if type(location.item) == "string" then
+                if not best or precedes(location, best) then best, chosenRegion = location, region end
+            else
+                services[#services + 1] = { location = location, region = region }
+            end
         end
     end
-    return best, chosenRegion
+    table.sort(services, function(a, b) return precedes(a.location, b.location) end)
+    return best, chosenRegion, services
 end
 
-function ns.RouteToNearest(locations, query)
-    query = query or "this search"
-    local api = ShortestPathForever and ShortestPathForever.API
-    if not api or type(api.Navigate) ~= "function" then return nil, "Shortest Path Forever is unavailable." end
-    if not locations or #locations == 0 then return nil, "No known locations for " .. query .. "." end
-    local here = playerPosition()
-    if not here.instance and not here.x then return nil, "Your current location is unavailable." end
-    local best, overseas = nearest(locations, here)
-    if not best then return nil, "No known location for " .. query .. " on your current map or continent." end
+local function navigate(best, overseas, api, useZygor)
     local title = best.name
     local kind
     if type(best.item) == "string" and best.item ~= "" then
         title, kind = best.item .. " - " .. best.name, "vendor"
     end
     if overseas then title = title .. " (" .. overseas .. ")" end
+    if useZygor then
+        local ok, problem = ns.NavigateZygorSearch(best.map, best.x, best.y, title)
+        if ok then return best end
+        return nil, problem
+    end
     if api.Navigate(OWNER, best.map, best.x, best.y, title, kind) then
         -- SPF can transfer a stop at identical coordinates without replacing its old label.
         if api.RenameStop then api.RenameStop(OWNER, 1, title) end
@@ -144,7 +148,58 @@ function ns.RouteToNearest(locations, query)
     return nil, "Shortest Path Forever could not start a journey to " .. title .. "."
 end
 
+-- World-plane distance cannot rank services across continents. SPF's public,
+-- read-only estimate includes available transport; evaluate at most one unique
+-- destination per frame, as required by its API. The selected routing engine
+-- still owns the actual journey. A new command invalidates every pending step.
+local function overseasService(services, here, query, api, useZygor, ready, current)
+    if #services == 1 then return navigate(services[1].location, services[1].region, api, useZygor) end
+    if not ready or not current or not api or type(api.Estimate) ~= "function" or not here.x then
+        return nil, "Known locations for " .. query .. " are outside your continent, but travel estimates are unavailable. Search for a specific NPC by name."
+    end
+    local index, best, seconds, seen = 0, nil, nil, {}
+    local function step()
+        if not current() or useZygor ~= (ns.RoutingProvider and ns.RoutingProvider() == "zygor" or false) then return end
+        index = index + 1
+        local candidate = services[index]
+        if not candidate then
+            if best then ready(navigate(best.location, best.region, api, useZygor))
+            else ready(nil, "Known locations for " .. query .. " are outside your continent, but no travel route could be estimated.") end
+            return
+        end
+        local location = candidate.location
+        local key = ("%d:%.8f:%.8f"):format(location.map, location.x, location.y)
+        if not seen[key] then
+            seen[key] = true
+            local ok, value = pcall(api.Estimate, here.map, here.x, here.y, location.map, location.x, location.y)
+            if ok and number(value) and value >= 0 and (not seconds or value < seconds) then
+                best, seconds = candidate, value
+            end
+        end
+        C_Timer.After(0, step)
+    end
+    C_Timer.After(0, step)
+    return nil, nil, true
+end
+
+function ns.RouteToNearest(locations, query, ready, current)
+    query = query or "this search"
+    local api = ShortestPathForever and ShortestPathForever.API
+    local useZygor = ns.RoutingProvider and ns.RoutingProvider() == "zygor" or false
+    if not useZygor and (not api or type(api.Navigate) ~= "function") then return nil, "Shortest Path Forever is unavailable." end
+    if not locations or #locations == 0 then return nil, "No known locations for " .. query .. "." end
+    local here = playerPosition()
+    if not here.instance and not here.x then return nil, "Your current location is unavailable." end
+    local best, overseas, services = nearest(locations, here)
+    if not best and services and #services > 0 then
+        return overseasService(services, here, query, api, useZygor, ready, current)
+    end
+    if not best then return nil, "No known location for " .. query .. " on your current map or continent." end
+    return navigate(best, overseas, api, useZygor)
+end
+
 function ns.CancelSearchRoute()
+    if ns.RoutingProvider and ns.RoutingProvider() == "zygor" then return ns.CancelZygorSearch() end
     local api = ShortestPathForever and ShortestPathForever.API
     return api and type(api.Cancel) == "function" and api.Cancel(OWNER) == true or false
 end
@@ -152,6 +207,7 @@ end
 -- Read the owner's result rather than guessing arrival from distance or a
 -- different guide's arrow. Older SPF releases can omit this optional feedback.
 function ns.SearchRouteStatus()
+    if ns.RoutingProvider and ns.RoutingProvider() == "zygor" then return ns.ZygorSearchStatus() end
     local api = ShortestPathForever and ShortestPathForever.API
     if not api or type(api.CurrentStop) ~= "function" or type(api.Ended) ~= "function" then return end
     if api.CurrentStop(OWNER) then return true end

@@ -1,3 +1,5 @@
+local adapter = select(2, ...)
+if adapter and (adapter.skip or adapter.standalone) then return end
 -- RXP selects its renderer at startup. Daylight docks its V2 window and uses
 -- RXP's collapsed step-list setting to display the active quest cards.
 local addon, ns = ...

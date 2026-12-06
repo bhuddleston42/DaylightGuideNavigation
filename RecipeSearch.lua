@@ -1,3 +1,5 @@
+local adapter = select(2, ...)
+if adapter and (adapter.skip) then return end
 local _, ns = ...
 local professions = {[171]="Alchemy",[164]="Blacksmithing",[165]="Leatherworking",
     [197]="Tailoring",[202]="Engineering",[333]="Enchanting",[185]="Cooking",[129]="First Aid"}

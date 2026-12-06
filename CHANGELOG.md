@@ -1,3 +1,14 @@
+## 1.10.0
+
+- Share navigation with Guide Steward while retaining the existing Daylight folder, saved settings and guide position. Keep this package enabled to continue using your existing profile.
+- Add a Guide Steward broker, optional compact instructions, transport symbols and overseas service search. Correct RestedXP coordinates passed to Zygor.
+
+## 1.9.0
+
+- Add optional native Zygor travel for RestedXP destinations and service-search detours. Select it through the Guide routing page or `/fd routing zygor`; existing navigation remains the default.
+- Keep Zygor's travel arrow and transport actions, and leave RestedXP guide instructions and progress unchanged. Switching engines clears the current route.
+- Pause guide routing for manual navigation, defer route changes during combat, and resume the guide after a search detour ends or is cancelled. `/fd routing resume` returns from manual navigation.
+
 ## 1.8.6
 
 - Resolve missing active-card rectangles after docking and mouseover before attempting a new layout. This addresses a gap in the earlier blank-panel recovery.
@@ -26,4 +37,3 @@
 - One shared navigation arrow with manual SPF detours.
 - Find vendors, services and mailboxes without leaving the guide workflow.
 - Added stable GitHub-tag releases and automated package validation.
-

@@ -1,3 +1,5 @@
+local adapter = select(2, ...)
+if adapter and (adapter.skip) then return end
 local _, ns = ...
 
 -- Mailbox game-object IDs from the Forever flavor of QuestieDB. Read the actual

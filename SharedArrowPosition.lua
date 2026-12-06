@@ -1,3 +1,5 @@
+local adapter = select(2, ...)
+if adapter and (adapter.skip or adapter.standalone) then return end
 -- RXP's mover is the visual reference in native guide mode. SPF keeps its own
 -- scale, frame parent, bindings, and saved mover position.
 local _, ns = ...
