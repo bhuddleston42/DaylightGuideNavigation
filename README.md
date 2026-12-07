@@ -2,6 +2,8 @@
 
 **Already using this addon?** Update it in place to keep your Daylight settings and window positions. It now shares its navigation code with [Guide Steward](https://www.curseforge.com/wow/addons/guide-steward), the recommended choice for new installations. You only need one. This Daylight package takes priority if both are enabled. Try /gv compact to toggle compact instructions.
 
+![RestedXP instructions under the Daylight minimap](https://media.forgecdn.net/attachments/2316/4/daylight-navigation-png.png)
+
 Follow RestedXP quest steps and find services from a shared Daylight guide window. Optionally use Zygor to plan travel to guide destinations and search detours.
 
 - A Daylight-styled guide window shows active RestedXP steps and useful controls.
@@ -19,7 +21,7 @@ For WoW Forever. Requires [Daylight SPF](https://www.curseforge.com/wow/addons/d
 
 Use `/fd`, `/duifind`, or `/spfarrival`. For example, `/fd innkeeper` starts an innkeeper detour and `/fd cancel` returns control to the guide.
 
-## Put it on your bar
+## What's a broker?
 
 A broker is a small icon or live readout from an addon. Choose **Forever Guide** to open RestedXP with a left-click or Guide Steward settings with a right-click.
 
