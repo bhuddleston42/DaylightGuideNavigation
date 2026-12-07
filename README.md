@@ -19,6 +19,14 @@ For WoW Forever. Requires [Daylight SPF](https://www.curseforge.com/wow/addons/d
 
 Use `/fd`, `/duifind`, or `/spfarrival`. For example, `/fd innkeeper` starts an innkeeper detour and `/fd cancel` returns control to the guide.
 
+## Put it on your bar
+
+A broker is a small icon or live readout from an addon. Choose **Forever Guide** to open RestedXP with a left-click or Guide Steward settings with a right-click.
+
+- **Ellesmere UI** — In Data Bars, add a **Broker Plugin** block and choose the source.
+- **Daylight** — Pick the broker for a **Data Texts** slot in the Info Panel.
+- **Standalone bars** — Try the new [Broker Warden](https://github.com/bhuddleston42/BrokerWarden), Titan Panel or Bazooka. One display is enough.
+
 [Source code](https://github.com/bhuddleston42/DaylightGuideNavigation) · [Report an issue](https://github.com/bhuddleston42/DaylightGuideNavigation/issues)
 
 Use `/fd routing zygor` to select Zygor, `/fd routing spf` to return to the existing navigation, and `/fd routing status` to check. The choice is also under Daylight UI Plugins > Guide Navigation > Guide routing and follows the Daylight profile. Zygor requires its navigation arrow and travel pathfinding enabled. Switching engines clears the current route. A manual Zygor waypoint or SPF journey pauses our guide routing; `/fd routing resume` resumes it. This does not load Zygor automatically or change the guide content.
