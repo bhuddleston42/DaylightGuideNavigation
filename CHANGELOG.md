@@ -1,3 +1,7 @@
+## 1.10.2
+
+- Set the search arrival distance in settings. Recover blank embedded RestedXP cards after scrolling or resizing while preserving guide progress.
+
 ## 1.10.0
 
 - Share navigation with Guide Steward while retaining the existing Daylight folder, saved settings and guide position. Keep this package enabled to continue using your existing profile.

@@ -195,4 +195,42 @@ check(items[2].frame.top==nil and #timers==0 and layouts==layoutBefore,"a native
 items[2].frame.rectError=nil;RXP.v2:UpdateGuideWindow();settle();combat=false
 check(items[2].frame.top~=nil,"later input can resolve a rectangle after a native read failure")
 check(container.scrollOffset==61 and frame.parent==clip and RXP.player.name=="Fixture","hover repair preserves guide identity and layout ownership")
+-- A resolved frame can be completely above the scrolling viewport while
+-- the visible step has lost its anchors. No new guide step arrives here.
+function Frame:GetBottom() if self.top then return self.top-self.height end end
+local elementLayouts=0
+for _,item in ipairs(items)do
+    item.frame.GetRect=nil
+    function item:LayoutElements()elementLayouts=elementLayouts+1 end
+end
+now=30;breakCards();items[1].frame.top=950
+event(wheel.scripts.OnMouseWheel,1);settle()
+check(layouts==layoutBefore+1 and items[2].frame.top,"an offscreen card cannot mask unresolved visible steps")
+check(elementLayouts==3,"native element pass follows native container layout")
+now=32;breakCards();items[2].frame.top=clip:GetBottom()+1
+event(frame.scripts.OnLeave);settle()
+check(layouts==layoutBefore+1,"even one pixel of visible card preserves the scroll")
+now=34;for _,item in ipairs(items)do item.frame.top=600 end
+container:SetPoint("TOPRIGHT",clip,"TOPRIGHT",-2,0)
+settle()
+check(layouts==layoutBefore+2,"a final dock outside the viewport gets a settled check without hover")
+now=36
+for _,item in ipairs(items) do item.card=make(item.frame,nil) end
+RXP.v2:UpdateActiveStepsFrame();settle()
+check(layouts==layoutBefore+3,"positioned outer frames with no resolved card faces are blank")
+for _,item in ipairs(items) do item.card=nil end
+now=38;breakCards();items[1].frame.top=920;combat=true
+event(frame.scripts.OnEnter);settle()
+check(layouts==layoutBefore+3,"offscreen recovery defers in combat")
+combat=false;events.scripts.OnEvent(nil,"PLAYER_REGEN_ENABLED");settle()
+check(layouts==layoutBefore+4 and container.scrollOffset==61 and #timers==0,"recover in place without a timer loop")
+now=40
+function Frame:GetEffectiveScale()return self.scale or 1 end
+for _,item in ipairs(items)do item.frame.scale=2;item.frame.top=425 end
+RXP.v2:UpdateGuideWindow();settle()
+check(layouts==layoutBefore+4,"same visible area at a different effective scale stays untouched")
+now=42
+for _,item in ipairs(items)do item.frame.scale=1;item.card=make(item.frame,nil);item.card.shown=false end
+RXP.v2:UpdateGuideWindow();settle()
+check(layouts==layoutBefore+4,"intentionally hidden card faces stay hidden")
 print("Passed "..checks.." active-card layout and native-rect hover checks.")

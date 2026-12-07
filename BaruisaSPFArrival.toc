@@ -2,7 +2,7 @@
 ## Title: Daylight Guide Navigation
 ## Notes: Daylight's RestedXP guide display, with SPF or optional native Zygor travel routing.
 ## Author: Baraius
-## Version: 1.10.0
+## Version: 1.10.2
 ## X-Curse-Project-ID: 1836133
 ## Dependencies: DaylightUI_ShortestPathForever
 ## OptionalDeps: RXPGuides, DaylightRecipes, ZygorGuidesViewerForever
