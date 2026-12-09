@@ -1,29 +1,24 @@
--- Both distributions load this same implementation. The compatibility
--- package loads first via OptionalDeps so its original saved data stays authoritative.
+-- Final transition update. Keep the last working version available when the
+-- replacement is missing, disabled, outdated or missing its dependencies.
 local addon, G = ...
-local loaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
-local legacy = addon == "BaruisaSPFArrival"
-G.skip = _G.GuideStewardOwner ~= nil or (not legacy and loaded and loaded("BaruisaSPFArrival"))
-if G.skip then return end
-_G.GuideStewardOwner = addon
-G.daylight = legacy or not not (DaylightUI and loaded and loaded("DaylightUI_ShortestPathForever"))
-G.standalone = not G.daylight
-G.version = "0.4.2"
-G.host = G.daylight and "Daylight" or EllesmereUI and "EllesmereUI" or
-    ForeverForge and ForeverForge.Media and "ForeverForge" or "WoW"
-
--- The original entry point owns its saved globals. A fresh Guide Steward
--- install stores the same adapter state inside its own account and character DBs.
-if G.daylight and not legacy then
-    local init=CreateFrame("Frame")
-    init:RegisterEvent("ADDON_LOADED")
-    init:SetScript("OnEvent",function(_,_,name)
-        if name~=addon then return end
-        ForeverGuideDB=ForeverGuideDB or {}
-        ForeverGuideCharDB=ForeverGuideCharDB or {}
-        ForeverGuideDB.daylightWindows=ForeverGuideDB.daylightWindows or {}
-        ForeverGuideCharDB.daylight=ForeverGuideCharDB.daylight or {}
-        SPFGuideWindowDB=ForeverGuideDB.daylightWindows
-        BaruisaSPFArrivalDB=ForeverGuideCharDB.daylight
-    end)
+local function replacementReady()
+    local api, id = C_AddOns, "ForeverGuide"
+    if not api or not api.GetAddOnMetadata or not api.IsAddOnLoadable then return false end
+    local who = UnitGUID("player")
+    return api.GetAddOnMetadata(id, "X-Guide-Steward-Import") == "1"
+        and api.GetAddOnEnableState(id, who) == 2 and api.IsAddOnLoadable(id, who)
 end
+local ok, ready = pcall(replacementReady)
+G.skip = _G.GuideStewardOwner ~= nil or (ok and ready)
+if G.skip then
+    _G.GuideStewardHandoff = true
+    return
+end
+_G.GuideStewardOwner = addon
+G.daylight, G.standalone, G.host, G.version = true, false, "Daylight", "1.10.3"
+local notice = CreateFrame("Frame")
+notice:RegisterEvent("PLAYER_LOGIN")
+notice:SetScript("OnEvent", function()
+    if ForeverGuideCharDB and ForeverGuideCharDB.importedDaylight then return end
+    print("|cff74dfffDaylight Guide Navigation|r has moved to Guide Steward. Install Guide Steward 0.5.0 or later with RestedXP and Shortest Path Forever. Keep both enabled on each Daylight character for one login and logout to transfer settings.")
+end)

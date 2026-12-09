@@ -1,8 +1,8 @@
 ## Interface: 16001
-## Title: Daylight Guide Navigation
-## Notes: Daylight's RestedXP guide display, with SPF or optional native Zygor travel routing.
+## Title: Daylight Guide Navigation (retired)
+## Notes: Install Guide Steward and leave both enabled for one login and logout on each Daylight character to import settings.
 ## Author: Baraius
-## Version: 1.10.2
+## Version: 1.10.3
 ## X-Curse-Project-ID: 1836133
 ## Dependencies: DaylightUI_ShortestPathForever
 ## OptionalDeps: RXPGuides, DaylightRecipes, ZygorGuidesViewerForever

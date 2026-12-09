@@ -1,3 +1,9 @@
+## 1.10.3
+
+Final update. All future improvements ship in Guide Steward.
+
+Install [Guide Steward](https://www.curseforge.com/wow/addons/guide-steward) 0.5.0 or later with RestedXP Guides and Shortest Path Forever. Keep Daylight SPF enabled. Leave both guide addons enabled, log in on each character that used Daylight Guide Navigation, then log out normally to save. After each character has imported its settings, remove Daylight Guide Navigation. Keep Guide Steward for future updates.
+
 ## 1.10.2
 
 - Set the search arrival distance in settings. Recover blank embedded RestedXP cards after scrolling or resizing while preserving guide progress.
